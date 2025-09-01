@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analiz Sonucu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root { 
+            --primary: #4361ee; 
+            --accent: #7209b7;
+            --light: #f8f9fa; 
+            --warning: #f72585; 
+            --gray: #adb5bd; 
+            --dark-bg: #0c0c2c; 
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --chart-text-color: #F5F5F5;
+            --chart-grid-color: rgba(255, 255, 255, 0.25);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { 
+            background: linear-gradient(135deg, var(--dark-bg), #1d1d42); 
+            color: var(--light); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px; 
+        }
+        .container {
+            width: 95%;
+            max-width: 1800px;
+            height: 95vh;
+            max-height: 900px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+        .back-link { color: var(--gray); text-decoration: none; font-weight: 500; transition: color 0.3s ease; }
+        .back-link:hover { color: var(--primary); }
+        .header h1 { font-size: 1.8rem; font-weight: 600; }
+        .result-summary { text-align: center; margin-bottom: 2rem; }
+        .result-summary h2 { font-size: 2rem; font-weight: 700; }
+        .result-summary h3 { font-size: 1.2rem; color: var(--gray); margin-top: 0.5rem; }
+        .result-summary span { color: var(--primary); font-weight: bold; }
+        #loading { text-align: center; padding: 4rem; font-size: 1.2rem; color: var(--gray); }
+        .graph-container {
+            display: flex;
+            flex-direction: row;
+            /* DEĞİŞİKLİK: Sütunlar arası boşluk artırıldı */
+            gap: 6rem; 
+            width: 100%;
+        }
+        .graph-wrapper { flex: 1; min-width: 0; }
+        .graph-title { text-align: center; margin-bottom: 1rem; color: var(--light); font-size: 1.2rem; font-weight: 600; }
+        .graph-explanation { margin-top: 1.5rem; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 8px; border-left: 3px solid var(--primary); }
+        .graph-explanation p { font-size: 0.9rem; color: var(--gray); line-height: 1.6; }
+        .graph-wrapper canvas {
+            max-width: 100%;
+            height: auto;
+            aspect-ratio: 2.5 / 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <a href="{{ url_for('dashboard') }}" class="back-link">← Ana Panele Dön</a>
+            <h1>Analiz Sonucu</h1>
+        </header>
+        <main>
+            <div class="result-summary">
+                <h2>{{ analiz_basligi }}</h2>
+                <h3>Tahmini Sınıf: <span>{{ sonuc }}</span></h3>
+            </div>
+            <div id="loading"><p>Grafikler yükleniyor...</p></div>
+            <div id="graph-container" style="display: none;">
+                <div class="graph-wrapper">
+                    <h3 class="graph-title">Zaman Domaini Grafiği</h3>
+                    <canvas id="timeDomainChart"></canvas>
+                    <div class="graph-explanation">
+                        <p><strong>Zaman Domaini Grafiği</strong>, EEG sinyalinin genlik değerlerinin zamana göre değişimini gösterir. Dikey eksen sinyalin voltajını (Amplitüd), yatay eksen ise zamanı temsil eder. Bu grafikten sinyalin ritmi ve anlık anormallikler gibi özellikler incelenebilir.</p>
+                    </div>
+                </div>
+                <div class="graph-wrapper">
+                    <h3 class="graph-title">Güç Spektral Yoğunluğu (PSD)</h3>
+                    <canvas id="psdChart"></canvas>
+                    <div class="graph-explanation">
+                        <p><strong>Güç Spektral Yoğunluğu (PSD)</strong>, EEG sinyalinde hangi frekansların ne kadar baskın olduğunu gösterir. Yüksek tepeler, sinyalde en çok güç barındıran frekansları (örn: Alfa, Beta dalgaları) işaret eder. Bu, beynin o anki durumu (rahat, uyanık, uykuda vb.) hakkında kritik bilgi verir.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loading = document.getElementById('loading');
+            const graphContainer = document.getElementById('graph-container');
+            const filename = '{{ dosya_adi }}';
+            
+            if (filename) {
+                fetch(`/api/analyze_file_data/${filename}`)
+                .then(response => { if (!response.ok) { throw new Error('API yanıtı uygun değil: ' + response.statusText); } return response.json(); })
+                .then(data => {
+                    if (data.error) { throw new Error(data.error); }
+                    const chartTextColor = '#F5F5F5'; 
+                    const chartGridColor = 'rgba(255, 255, 255, 0.25)';
+
+                    new Chart(document.getElementById('timeDomainChart'), {
+                        type: 'line',
+                        data: {
+                            labels: Array.from({length: data.time_domain.length}, (_, i) => i),
+                            datasets: [{ label: 'EEG Sinyali', data: data.time_domain, borderColor: '#38bdf8', borderWidth: 1, pointRadius: 0 }]
+                        },
+                        options: {
+                            responsive: true,
+                            animation: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: { display: false },
+                                y: {
+                                    title: { display: true, text: 'Amplitüd', color: chartTextColor },
+                                    ticks: { color: chartTextColor },
+                                    grid: { color: chartGridColor }
+                                }
+                            }
+                        }
+                    });
+
+                    new Chart(document.getElementById('psdChart'), {
+                        type: 'line',
+                        data: {
+                            labels: data.psd.freqs.map(f => f.toFixed(1)),
+                            datasets: [{ label: 'PSD', data: data.psd.values, borderColor: '#2dd4bf', borderWidth: 1.5, pointRadius: 0, tension: 0.1 }]
+                        },
+                        options: {
+                            responsive: true,
+                            animation: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: {
+                                    title: { display: true, text: 'Frekans (Hz)', color: chartTextColor },
+                                    ticks: { color: chartTextColor },
+                                    grid: { color: chartGridColor }
+                                },
+                                y: {
+                                    title: { display: true, text: 'Güç / Frekans', color: chartTextColor },
+                                    ticks: { color: chartTextColor },
+                                    grid: { color: chartGridColor }
+                                }
+                            }
+                        }
+                    });
+                    
+                    loading.style.display = 'none';
+                    graphContainer.style.display = 'flex';
+                })
+                .catch(error => {
+                    loading.innerHTML = `<p style="color:var(--warning); font-size:1.2rem;"><b>Hata:</b> ${error.message}</p>`;
+                    console.error('Veri yükleme hatası:', error);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

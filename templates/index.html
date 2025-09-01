@@ -6,18 +6,20 @@
     <title>Ana Panel - EEG Analiz</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #4361ee; --secondary: #3a0ca3; --accent: #7209b7; --light: #f8f9fa; --warning: #f72585; --gray: #adb5bd; --dark-bg: #0c0c2c; --card-bg: rgba(255, 255, 255, 0.05); }
+        :root { --primary: #4361ee; --secondary: #3a0ca3; --accent: #7209b7; --light: #f8f9fa; --warning: #f72585; --gray: #adb5bd; --dark-bg: #0c0c2c; --card-bg: rgba(255, 255, 255, 0.05); --success: #2dd4bf; }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
         body { background: linear-gradient(135deg, var(--dark-bg), #1d1d42); color: var(--light); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-        /* DEĞİŞİKLİK: max-width değeri artırıldı */
         .dashboard-container { display: flex; width: 100%; max-width: 1400px; height: 90vh; max-height: 850px; background: var(--card-bg); backdrop-filter: blur(10px); border-radius: 15px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.1); overflow: hidden; }
-        .sidebar { flex: 0 0 280px; background: rgba(0, 0, 0, 0.1); padding: 25px; border-right: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; }
+        .sidebar { flex: 0 0 320px; background: rgba(0, 0, 0, 0.1); padding: 25px; border-right: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; }
         .sidebar h2 { font-size: 1.2rem; margin-bottom: 20px; border-bottom: 1px solid var(--gray); padding-bottom: 15px; }
         .history-list { list-style: none; overflow-y: auto; flex-grow: 1; }
-        .history-list a { display: block; text-decoration: none; color: var(--gray); padding: 12px 10px; border-radius: 8px; margin-bottom: 8px; transition: all 0.3s ease; }
-        .history-list a:hover { background-color: var(--primary); color: white; }
-        .history-item-filename { font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-item { display: flex; justify-content: space-between; align-items: center; border-radius: 8px; margin-bottom: 8px; transition: background-color 0.3s ease; }
+        .history-item:hover { background-color: rgba(255,255,255,0.05); }
+        .history-item a { flex-grow: 1; text-decoration: none; color: var(--gray); padding: 12px 10px; }
+        .history-item-filename { font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem; }
         .history-item-date { font-size: 0.8rem; opacity: 0.7; }
+        .delete-btn { background: none; border: none; color: var(--gray); cursor: pointer; font-size: 1.2rem; font-weight: bold; padding: 12px; margin-right: 5px; transition: color 0.3s ease; }
+        .delete-btn:hover { color: var(--warning); }
         .main-content { flex-grow: 1; padding: 30px 40px; display: flex; flex-direction: column; overflow-y: auto; }
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-shrink: 0; }
         .header h1 { font-size: 1.8rem; }
@@ -25,12 +27,27 @@
         .logout-btn:hover { color: var(--primary); }
         .content-area { flex-grow: 1; }
         .content-area p { color: var(--gray); margin-bottom: 25px; line-height: 1.6; font-size: 1.1rem; }
-        .form-group { margin-bottom: 20px; }
+        .input-group { display: flex; gap: 15px; margin-bottom: 20px; }
+        .input-group .form-group { flex: 1; }
         .form-group input { width: 100%; padding: 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.08); color: var(--light); font-size: 1rem; }
         .upload-box { border: 2px dashed rgba(255,255,255,0.2); border-radius: 10px; padding: 40px; text-align: center; transition: all 0.3s ease; }
-        .btn { display: inline-block; text-decoration: none; text-align:center; width: 100%; background: linear-gradient(to right, var(--primary), var(--accent)); color: white; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; margin-top: 20px; }
-        .btn:hover { transform: translateY(-3px); }
-        .flash-message { color: var(--warning); margin-bottom: 20px; text-align: center; padding: 10px; background: rgba(247, 37, 133, 0.1); border-radius: 8px; border-left: 4px solid var(--warning); }
+        .btn { display: inline-block; text-decoration: none; text-align:center; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .btn-primary { width: 100%; background: linear-gradient(to right, var(--primary), var(--accent)); color: white; box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3); margin-top: 20px; }
+        .btn-primary:hover { transform: translateY(-3px); }
+        .flash-message { margin-bottom: 20px; text-align: center; padding: 12px; border-radius: 8px; border-left-width: 4px; font-weight: 500; }
+        .flash-message.error { color: var(--warning); background: rgba(247, 37, 133, 0.1); border-color: var(--warning); }
+        .flash-message.success { color: var(--success); background: rgba(45, 212, 191, 0.1); border-color: var(--success); }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: #1d1d42; border: 1px solid rgba(255,255,255,0.1); padding: 30px; border-radius: 15px; width: 100%; max-width: 500px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+        .modal-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 15px; }
+        .modal-content p { color: var(--gray); margin-bottom: 30px; line-height: 1.7; }
+        .modal-content p span { color: var(--light); }
+        .modal-actions { display: flex; justify-content: center; gap: 15px; }
+        .btn-secondary { background: transparent; border: 1px solid var(--gray); color: var(--gray); }
+        .btn-secondary:hover { background: var(--gray); color: var(--dark-bg); }
+        .btn-danger { background: var(--warning); color: white; }
+        .btn-danger:hover { background: #d90429; }
+        .hidden { display: none; }
     </style>
 </head>
 <body>
@@ -39,35 +56,88 @@
             <h2>Geçmiş Analizler</h2>
             <ul class="history-list">
                 {% if history %}{% for item in history %}
-                    <li><a href="{{ url_for('goster_sonuc', analysis_id=item.id) }}"><span class="history-item-filename" title="{{ item.custom_name }}">{{ item.custom_name }}</span><span class="history-item-date">{{ item.timestamp }}</span></a></li>
+                    <li class="history-item">
+                        <a href="{{ url_for('goster_sonuc', analysis_id=item.id) }}">
+                            <span class="history-item-filename" title="{{ item.hasta_isim }} {{ item.hasta_soyisim }}">{{ item.hasta_isim }} {{ item.hasta_soyisim }}</span>
+                            <span class="history-item-date">{{ item.date }}</span>
+                        </a>
+                        <form class="delete-form" action="{{ url_for('delete_analysis', analysis_id=item.id) }}" method="post" data-analysis-name="{{ item.hasta_isim }} {{ item.hasta_soyisim }} ({{ item.date }})">
+                            <button type="submit" class="delete-btn" title="Analizi Sil">&times;</button>
+                        </form>
+                    </li>
                 {% endfor %}{% else %}
-                    <li style="color: var(--gray); font-size: 0.9rem;">Henüz analiz yapılmadı.</li>
+                    <li style="color: var(--gray); font-size: 0.9rem; padding: 10px;">Henüz analiz yapılmadı.</li>
                 {% endif %}
             </ul>
         </aside>
         <main class="main-content">
             <div class="header"><h1>Hoş Geldin, {{ user_name }}!</h1><a href="{{ url_for('logout') }}" class="logout-btn">Çıkış Yap</a></div>
             <div class="content-area">
-                 {% with messages = get_flashed_messages() %}{% if messages %}<div class="flash-message">{{ messages[0] }}</div>{% endif %}{% endwith %}
+                 {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
                 <p>Yeni bir analiz yapmak için aşağıdaki formu doldurun.</p>
                 <form action="{{ url_for('analiz_et') }}" method="post" enctype="multipart/form-data">
-                    <div class="form-group"><input type="text" name="analysis_name" placeholder="Analiz Adı (örn: Hasta A - Seans 1)" required></div>
+                    <div class="input-group">
+                        <div class="form-group"><input type="text" name="hasta_isim" placeholder="Hasta Adı" required></div>
+                        <div class="form-group"><input type="text" name="hasta_soyisim" placeholder="Hasta Soyadı" required></div>
+                        <div class="form-group"><input type="date" name="analiz_tarihi" required></div>
+                    </div>
                     <div class="upload-box" id="upload-box">
                         <label for="file-upload" style="cursor: pointer;"><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" style="color: var(--gray);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span id="file-name" style="color: var(--primary); font-weight: 600; display: block; margin-top: 10px;">.txt Dosyasını Seçin</span></label>
                         <input id="file-upload" name="file" type="file" accept=".txt" required style="display: none;"/>
                     </div>
-                    <button type="submit" class="btn">Analizi Başlat</button>
+                    <button type="submit" class="btn btn-primary">Analizi Başlat</button>
                 </form>
             </div>
         </main>
     </div>
+
+    <div id="delete-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3 class="modal-title">Onay Gerekiyor</h3>
+            <p>"<span id="modal-analysis-name" class="font-bold">...</span>" adlı analizi kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+            <div class="modal-actions">
+                <button id="modal-cancel-btn" class="btn btn-secondary">İptal</button>
+                <button id="modal-confirm-btn" class="btn btn-danger">Evet, Sil</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // Dosya yükleme kutusu scripti
         const uploadBox = document.getElementById('upload-box');
         if (uploadBox) {
             const fileInput = document.getElementById('file-upload');
             const fileNameSpan = document.getElementById('file-name');
             fileInput.addEventListener('change', () => { fileNameSpan.textContent = fileInput.files.length > 0 ? fileInput.files[0].name : 'Dosya Seçin'; });
         }
+
+        // Özel Onay Modalı için JavaScript (Değişiklik yok)
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('delete-modal');
+            const modalAnalysisName = document.getElementById('modal-analysis-name');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+            const deleteForms = document.querySelectorAll('.delete-form');
+            let formToSubmit = null;
+            deleteForms.forEach(form => {
+                form.addEventListener('submit', function(event) {
+                    event.preventDefault(); 
+                    formToSubmit = event.target;
+                    const analysisName = form.dataset.analysisName;
+                    modalAnalysisName.textContent = analysisName;
+                    modal.classList.remove('hidden');
+                });
+            });
+            confirmBtn.addEventListener('click', function() { if (formToSubmit) { formToSubmit.submit(); } });
+            cancelBtn.addEventListener('click', function() { modal.classList.add('hidden'); formToSubmit = null; });
+            modal.addEventListener('click', function(event) { if (event.target === modal) { modal.classList.add('hidden'); formToSubmit = null; } });
+        });
     </script>
 </body>
 </html>

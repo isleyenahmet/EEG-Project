@@ -16,8 +16,8 @@
             --dark-bg: #0c0c2c; 
             --card-bg: rgba(255, 255, 255, 0.05);
             --border-color: rgba(255, 255, 255, 0.1);
-            --chart-text-color: #F5F5F5;
-            --chart-grid-color: rgba(255, 255, 255, 0.25);
+            --chart-text-color: #FFFFFF;
+            --chart-grid-color: rgba(255, 255, 255, 0.3);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
         body { 
@@ -30,7 +30,7 @@
             padding: 20px; 
         }
         .container {
-            width: 95%;
+            width: 98%;
             max-width: 1800px;
             height: 95vh;
             max-height: 900px;
@@ -39,7 +39,7 @@
             border-radius: 15px;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
             border: 1px solid var(--border-color);
-            padding: 30px 40px;
+            padding: 40px 60px;
             display: flex;
             flex-direction: column;
             overflow-y: auto;
@@ -64,18 +64,45 @@
         .graph-container {
             display: flex;
             flex-direction: row;
-            /* DEĞİŞİKLİK: Sütunlar arası boşluk artırıldı */
-            gap: 6rem; 
+            gap: 10rem; 
             width: 100%;
         }
         .graph-wrapper { flex: 1; min-width: 0; }
         .graph-title { text-align: center; margin-bottom: 1rem; color: var(--light); font-size: 1.2rem; font-weight: 600; }
-        .graph-explanation { margin-top: 1.5rem; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 8px; border-left: 3px solid var(--primary); }
-        .graph-explanation p { font-size: 0.9rem; color: var(--gray); line-height: 1.6; }
-        .graph-wrapper canvas {
-            max-width: 100%;
-            height: auto;
-            aspect-ratio: 2.5 / 1;
+        .graph-wrapper canvas { max-width: 100%; height: auto; aspect-ratio: 2.5 / 1; }
+        
+        .report-box { 
+            background: rgba(0,0,0,0.2); 
+            padding: 25px; 
+            border-radius: 10px; 
+            border-left: 5px solid var(--primary);
+            margin-top: 3rem;
+        }
+        .report-box h4 {
+            font-size: 1.3rem;
+            color: var(--light);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .report-box ul { 
+            list-style: disc; 
+            padding-left: 25px; 
+            color: var(--gray);
+            font-size: 1rem;
+        }
+        .report-box ul li { margin-bottom: 12px; }
+        .report-box strong { color: var(--light); font-weight: 600; }
+
+        /* YENİ: Sınıf açıklaması için özel stil */
+        .class-description {
+            background: rgba(67, 97, 238, 0.1);
+            border: 1px solid rgba(67, 97, 238, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+            line-height: 1.6;
         }
     </style>
 </head>
@@ -95,18 +122,37 @@
                 <div class="graph-wrapper">
                     <h3 class="graph-title">Zaman Domaini Grafiği</h3>
                     <canvas id="timeDomainChart"></canvas>
-                    <div class="graph-explanation">
-                        <p><strong>Zaman Domaini Grafiği</strong>, EEG sinyalinin genlik değerlerinin zamana göre değişimini gösterir. Dikey eksen sinyalin voltajını (Amplitüd), yatay eksen ise zamanı temsil eder. Bu grafikten sinyalin ritmi ve anlık anormallikler gibi özellikler incelenebilir.</p>
-                    </div>
                 </div>
                 <div class="graph-wrapper">
                     <h3 class="graph-title">Güç Spektral Yoğunluğu (PSD)</h3>
                     <canvas id="psdChart"></canvas>
-                    <div class="graph-explanation">
-                        <p><strong>Güç Spektral Yoğunluğu (PSD)</strong>, EEG sinyalinde hangi frekansların ne kadar baskın olduğunu gösterir. Yüksek tepeler, sinyalde en çok güç barındıran frekansları (örn: Alfa, Beta dalgaları) işaret eder. Bu, beynin o anki durumu (rahat, uyanık, uykuda vb.) hakkında kritik bilgi verir.</p>
-                    </div>
                 </div>
             </div>
+
+            {% if report %}
+            <div class="report-box">
+                <h4>Sinyal Nitelikleri</h4>
+                
+                <div class="class-description">
+                    <p><strong>Sinyal Anlamı:</strong> {{ report.class_description }}</p>
+                </div>
+
+                <ul>
+                    <li>Genel Sinyal Gücü (RMS): <strong>{{ report.rms_value }}</strong></li>
+                    <li>
+                        Frekans Bandı Güçleri:
+                        <ul>
+                        {% for band in report.band_powers %}
+                            <li>
+                                <strong>{{ band.name }} {{ band.range }}:</strong> {{ band.power }}
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            {% endif %}
+
         </main>
     </div>
 
@@ -121,53 +167,17 @@
                 .then(response => { if (!response.ok) { throw new Error('API yanıtı uygun değil: ' + response.statusText); } return response.json(); })
                 .then(data => {
                     if (data.error) { throw new Error(data.error); }
-                    const chartTextColor = '#F5F5F5'; 
-                    const chartGridColor = 'rgba(255, 255, 255, 0.25)';
+                    const chartTextColor = '#FFFFFF'; 
+                    const chartGridColor = 'rgba(255, 255, 255, 0.3)';
 
                     new Chart(document.getElementById('timeDomainChart'), {
-                        type: 'line',
-                        data: {
-                            labels: Array.from({length: data.time_domain.length}, (_, i) => i),
-                            datasets: [{ label: 'EEG Sinyali', data: data.time_domain, borderColor: '#38bdf8', borderWidth: 1, pointRadius: 0 }]
-                        },
-                        options: {
-                            responsive: true,
-                            animation: false,
-                            plugins: { legend: { display: false } },
-                            scales: {
-                                x: { display: false },
-                                y: {
-                                    title: { display: true, text: 'Amplitüd', color: chartTextColor },
-                                    ticks: { color: chartTextColor },
-                                    grid: { color: chartGridColor }
-                                }
-                            }
-                        }
+                        type: 'line', data: { labels: Array.from({length: data.time_domain.length}, (_, i) => i), datasets: [{ label: 'EEG Sinyali', data: data.time_domain, borderColor: '#38bdf8', borderWidth: 1, pointRadius: 0 }] },
+                        options: { responsive: true, animation: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { title: { display: true, text: 'Amplitüd', color: chartTextColor }, ticks: { color: chartTextColor }, grid: { color: chartGridColor } } } }
                     });
 
                     new Chart(document.getElementById('psdChart'), {
-                        type: 'line',
-                        data: {
-                            labels: data.psd.freqs.map(f => f.toFixed(1)),
-                            datasets: [{ label: 'PSD', data: data.psd.values, borderColor: '#2dd4bf', borderWidth: 1.5, pointRadius: 0, tension: 0.1 }]
-                        },
-                        options: {
-                            responsive: true,
-                            animation: false,
-                            plugins: { legend: { display: false } },
-                            scales: {
-                                x: {
-                                    title: { display: true, text: 'Frekans (Hz)', color: chartTextColor },
-                                    ticks: { color: chartTextColor },
-                                    grid: { color: chartGridColor }
-                                },
-                                y: {
-                                    title: { display: true, text: 'Güç / Frekans', color: chartTextColor },
-                                    ticks: { color: chartTextColor },
-                                    grid: { color: chartGridColor }
-                                }
-                            }
-                        }
+                        type: 'line', data: { labels: data.psd.freqs.map(f => f.toFixed(1)), datasets: [{ label: 'PSD', data: data.psd.values, borderColor: '#2dd4bf', borderWidth: 1.5, pointRadius: 0, tension: 0.1 }] },
+                        options: { responsive: true, animation: false, plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: 'Frekans (Hz)', color: chartTextColor }, ticks: { color: chartTextColor }, grid: { color: chartGridColor } }, y: { title: { display: true, text: 'Güç / Frekans', color: chartTextColor }, ticks: { color: chartTextColor }, grid: { color: chartGridColor } } } }
                     });
                     
                     loading.style.display = 'none';

@@ -23,8 +23,10 @@
         .main-content { flex-grow: 1; padding: 30px 40px; display: flex; flex-direction: column; overflow-y: auto; }
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; flex-shrink: 0; }
         .header h1 { font-size: 1.8rem; }
-        .logout-btn { color: var(--gray); text-decoration: none; font-weight: 500; transition: color 0.3s ease; background: var(--card-bg); padding: 8px 15px; border-radius: 8px; }
-        .logout-btn:hover { color: var(--primary); }
+        /* YENİ: Header'daki butonlar için stil */
+        .header-actions { display: flex; gap: 15px; }
+        .header-actions a { color: var(--gray); text-decoration: none; font-weight: 500; transition: color 0.3s ease; background: var(--card-bg); padding: 8px 15px; border-radius: 8px; }
+        .header-actions a:hover { color: var(--primary); }
         .content-area { flex-grow: 1; }
         .content-area p { color: var(--gray); margin-bottom: 25px; line-height: 1.6; font-size: 1.1rem; }
         .input-group { display: flex; gap: 15px; margin-bottom: 20px; }
@@ -71,7 +73,13 @@
             </ul>
         </aside>
         <main class="main-content">
-            <div class="header"><h1>Hoş Geldin, {{ user_name }}!</h1><a href="{{ url_for('logout') }}" class="logout-btn">Çıkış Yap</a></div>
+            <div class="header">
+                <h1>Hoş Geldin, {{ user_name }}!</h1>
+                <div class="header-actions">
+                    <a href="{{ url_for('compare') }}">Analizleri Karşılaştır</a>
+                    <a href="{{ url_for('logout') }}">Çıkış Yap</a>
+                </div>
+            </div>
             <div class="content-area">
                  {% with messages = get_flashed_messages(with_categories=true) %}
                     {% if messages %}

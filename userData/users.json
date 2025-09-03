@@ -5,6 +5,78 @@
     "name": "Ahmet İşleyen",
     "password_hash": "scrypt:32768:8:1$WkcSetNd4JjoYkzt$8d341db1e8e7c197064677d0117d25e65ad332f48dffbd8fbc0741c34018ca96b24a6b34f00e27a0726b282f2bd83b5f79a8a1835281e4849bfb973966990acb",
     "created_at": "2025-09-01 15:20:49",
+    "analyses": [
+      {
+        "id": "1756802331.3094738",
+        "hasta_isim": "Can",
+        "hasta_soyisim": "Demir",
+        "date": "2025-08-14",
+        "original_filename": "O094.txt",
+        "result": "N",
+        "timestamp": "2025-09-02 11:38:51"
+      },
+      {
+        "id": "1756923010.019723",
+        "hasta_isim": "Mustafa",
+        "hasta_soyisim": "Kerim",
+        "date": "2025-07-12",
+        "original_filename": "Z024.txt",
+        "result": "Z",
+        "timestamp": "2025-09-03 21:10:10"
+      },
+      {
+        "id": "1756924075.839923",
+        "hasta_isim": "Mustafa",
+        "hasta_soyisim": "Yıldız",
+        "date": "2025-08-14",
+        "original_filename": "N024.TXT",
+        "result": "N",
+        "timestamp": "2025-09-03 21:27:55"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "email": "mehmet@mail.com",
+    "name": "Mehmet Ersolak",
+    "password_hash": "scrypt:32768:8:1$gHwMlbEjmnTdmULc$559719f939ce70a2dd53c4cae5b4c77e3f2258d998544853f88e253e398d26bb15227f0b35eb1efc9b9abc3f95d1a6aefcca31b7b2fabcf04f958745faa65e5b",
+    "created_at": "2025-09-01 18:24:30",
     "analyses": []
+  },
+  {
+    "id": 3,
+    "email": "admin@mail.com",
+    "name": "admin",
+    "password_hash": "scrypt:32768:8:1$R3i5toe7oVeVbwiw$ebc8652a4e3e2351ad11c07cebd55df648b9ed3b888edb792201a40d60959e9b52b595623235f6531d4047dbdae67534e5207dd4e8bbe5799235e30e1f7874fb",
+    "created_at": "2025-09-03 21:32:33",
+    "analyses": [
+      {
+        "id": "1756924381.4905412",
+        "hasta_isim": "Can ",
+        "hasta_soyisim": "Demir",
+        "date": "2025-08-14",
+        "original_filename": "N028.TXT",
+        "result": "N",
+        "timestamp": "2025-09-03 21:33:01"
+      },
+      {
+        "id": "1756924430.884412",
+        "hasta_isim": "Mustafa",
+        "hasta_soyisim": "Yıldız",
+        "date": "2025-06-18",
+        "original_filename": "S032.txt",
+        "result": "S",
+        "timestamp": "2025-09-03 21:33:50"
+      },
+      {
+        "id": "1756924489.4967885",
+        "hasta_isim": "Kerem",
+        "hasta_soyisim": "Aslan",
+        "date": "2025-05-21",
+        "original_filename": "F038.txt",
+        "result": "F",
+        "timestamp": "2025-09-03 21:34:49"
+      }
+    ]
   }
 ]

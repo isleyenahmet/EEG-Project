@@ -32,6 +32,24 @@
         "original_filename": "N024.TXT",
         "result": "N",
         "timestamp": "2025-09-03 21:27:55"
+      },
+      {
+        "id": "1757080345.3245218",
+        "hasta_isim": "Can",
+        "hasta_soyisim": "Demir",
+        "date": "2025-08-21",
+        "original_filename": "F003.txt",
+        "result": "F",
+        "timestamp": "2025-09-05 16:52:25"
+      },
+      {
+        "id": "1757527683.1094372",
+        "hasta_isim": "Ali",
+        "hasta_soyisim": "Can",
+        "date": "2025-08-20",
+        "original_filename": "S057.txt",
+        "result": "S",
+        "timestamp": "2025-09-10 21:08:03"
       }
     ]
   },
